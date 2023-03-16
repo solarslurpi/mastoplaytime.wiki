@@ -308,7 +308,7 @@ I finally feel the code is about to get to the core of the Statuses POST REST re
 
 ### Post the Status
 Yureeka! I've found the `create` method in the flow of code.
-![[Pasted image 20230315051030.png]]
+![Mastodon status post](https://github.com/solarslurpi/mastoplaytime/blob/f0cc3a293a3df47a0014e253d5d139afe55637ff/myStuff/Mastodon_post_status.png)
 Now the conversation switches to be between the code in the `create` action within `statuses_controller.rb` and the model files that represent the tables in the Database.  The model files interact with the database providing the code logic for CRUD operations.
 
 Here's the `create` action:
@@ -436,8 +436,7 @@ Finally, I'm ready for the big moment!
       @status.save!
     end
 ```
-
-![[Pasted image 20230315135959.png]]
+![Mastodon insert record](https://github.com/solarslurpi/mastoplaytime/blob/1885ba2fe34a621bc08b33ac5971c7efb5a0d85f/myStuff/Mastodon_insert_record.png)
 Here are the fields with values that will be updated after the `insert` is executed:
 | Key                          | Value                  |
 |------------------------------|------------------------|
