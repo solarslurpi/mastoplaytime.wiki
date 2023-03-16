@@ -5,7 +5,7 @@ I decided to start by answering the question:
  
 **What happens in the code when I send a REST Status POST command** (I'm talking about this API in the [Mastodon doc](https://docs.joinmastodon.org/methods/statuses/#create))?
 ________________
-By following the flow of the code as it processes a status post request, I gain a better understanding of the overall architecture of the Mastodon codebase, and how different parts of the application interact with each other. This approach gives me a mental model of the application and its structure.
+By following the flow of the code as it processes a status post request, I gain a better understanding of the overall architecture of the Mastodon codebase, and how different parts of the application interact with each other. This approach gives me a mental model of the Mastodon code base and its structure.
 
 In addition to this code flow, there are other learning opportunities within the Mastodon project that might be of interest for future code follows. For example, 
 - Customizing the user interface.  By doing so, I can gain an understanding of how the user interface is built and how I can customize it to my needs.
@@ -14,7 +14,7 @@ In addition to this code flow, there are other learning opportunities within the
 - How Sidekiq is used for background job processing and how it processes tasks asynchronously. 
 
 Rails was introduced 20 years ago.  Ruby is older than that.  So where have I been? I know very little about Ruby and Rails and all the over 100 gems that make up Mastodon.  So there is a lot to learn! 
-Here's what I know, this might be an accurate diagram:
+Here's what I know...this may or may not be an accurate diagram 😺 :
 ```mermaid
 %%{
   init: {
@@ -101,7 +101,7 @@ def create
 ```
 
 But...I don't see this code getting executed any time soon.  I need a closer look at the Controllers code.
-I am here:
+I am here 😺 :
 ```mermaid
 %%{
   init: {
@@ -170,7 +170,7 @@ class ApplicationController < ActionController::Base
 
 The code is going to be executed first at the `ApplicationController` and then work it's way up.  That means I need to unravel concerns and callbacks.
 
-**I am here:**
+**I am here: 😺 **
 
 ```mermaid
 %%{
@@ -454,7 +454,7 @@ Here are the fields with values that will be updated after the `insert` is execu
 ```
 INSERT INTO "statuses" ("text", "created_at", "updated_at", "language", "conversation_id", "local", "account_id", "application_id", "ordered_media_attachment_ids") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"
 ```
-**I am here:**
+**I am here: 😺 ,**
 ```mermaid
 %%{
   init: {
