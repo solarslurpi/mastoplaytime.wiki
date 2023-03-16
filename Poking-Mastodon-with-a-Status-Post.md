@@ -87,3 +87,324 @@ def create
 But...I don't see this code getting executed any time soon.  I need a closer look at the Controllers code.
 
 ## Over To The Mastodon Controllers
+![actionpack to activesupport](https://github.com/solarslurpi/mastoplaytime/blob/66ab3f0500ec1681d7150e1ebfb37064a8781bb5/myStuff/Mastodon_actionpack_activesupport.png)
+
+The code now flows to the Mastodon Controllers.  The Statuses API path is `/api/v1/statuses`.  This corresponds to `app/controllers/api/v1/statuses_controller.rb` which is a Russian doll filled with smaller controllers.  Starting off with the star of this show...
+
+### StatusesController
+
+Here is the start of the `StatusesController` class from  `statuses_controller.rb`
+```
+class Api::V1::StatusesController < Api::BaseController
+  include Authorization
+  
+  before_action -> { authorize_if_got_token! :read, :'read:statuses' }, except: [:create, :update, :destroy]
+  before_action -> { doorkeeper_authorize! :write, :'write:statuses' }, only:   [:create, :update, :destroy]
+  before_action :require_user!, except:  [:show, :context]
+  before_action :set_status, only:       [:show, :context]
+  before_action :set_thread, only:       [:create]
+```
+### BaseController
+The `StatusesController` inherits from the `BaseController` class.  Here is the start of `app/controllers/api/base_controller.rb`:
+```
+class Api::BaseController < ApplicationController
+  DEFAULT_STATUSES_LIMIT = 20
+  DEFAULT_ACCOUNTS_LIMIT = 40
+  include RateLimitHeaders
+  include AccessTokenTrackingConcern
+
+  skip_before_action :store_current_location
+  skip_before_action :require_functional!, unless: :whitelist_mode?
+
+  before_action :require_authenticated_user!, if: :disallow_unauthenticated_api_access?
+  before_action :require_not_suspended!
+  before_action :set_cache_headers
+
+  protect_from_forgery with: :null_session
+```
+## ApplicationController
+`BaseController` inherits from `ApplicationController`.  Here is the start of `app/controllers/application_controller.rb`:
+```
+class ApplicationController < ActionController::Base
+  # Prevent CSRF attacks by raising an exception.
+  # For APIs, you may want to use :null_session instead.
+  protect_from_forgery with: :exception
+
+  include Localized
+  include UserTrackingConcern
+  include SessionTrackingConcern
+  include CacheConcern
+  include DomainControlHelper
+```
+
+The code is going to be executed first at the `ApplicationController` and then work it's way up.  That means I need to unravel concerns and callbacks.
+
+I show the part of each controller that has either an `include` , `before_action`, `skip_action`, 
+
+
+### Concerns
+What's with the files in `app/controllers/concerns`  and `app/models/concerns`? the `concerns/authorization.rb` code?
+
+Rails has the concept of [concerns](https://signalvnoise.com/posts/3372-put-chubby-models-on-a-diet-with-concerns?ref=akshays-blog) As in, "*I'm the expert in Authorization, and here are my concerns coded up so you can use them within the modules that use Authorization*. " It is code refactoring/sharing design concept.  Interesting.
+
+For example, `StatusesController` has the `include Authorize` concern.
+
+`apps/controllers/concerns/Authorize.rb` includes:
+```
+module Authorization
+
+  extend ActiveSupport::Concern
+  include Pundit::Authorization
+```
+
+shows the `Pundit` gem handles authorization.  There seems to be a Gem for just about everything.  
+
+### Callbacks
+Rails implements what I think is an elegant way to handle callbacks.  T[he Rails documentation calls them Filters](https://guides.rubyonrails.org/action_controller_overview.html#filters).  
+The `StatusesController` class shows five callbacks registered to run prior to executing `create`:
+- `authorize_if_not_got_token!`
+- `doorkeeper_authorize!`
+- `require_user!`
+- `set_status`
+- `set_thread`
+
+And YIPEE!! I've found another Gem, the `doorkeeper` gem.
+
+
+## Code before the create Action
+The code sequence then is:
+1. concerns and callbacks executed from the `application_controller.rb` file.
+2. concerns and callbacks executed from the `base_controller.rb` file.
+3. concerns and callbacks executed from the `statuses_controller.rb` file.
+4. The `create()` action/method code in the `statuses_controller.rb` file.
+
+The challenge figuring this out is the execution will go from the basest class (`application_controller.rb`) up.  And within each, the callbacks within the includes (concern files) get executed first.  
+
+Here's my take:
+
+#1 Code Execution in `application_controller.rb`
+
+1.  `set_locale` from the `Localized` concern will be executed as an around_action, meaning it will wrap the other callbacks and action.
+    
+2.  `update_user_sign_in` from the `UserTrackingConcern` will be executed as a before_action. If the conditions inside `user_needs_sign_in_update?` are met, it will call `current_user.update_sign_in!`.
+    
+3.  `set_session_activity` from the `SessionTrackingConcern` will be executed as a before_action. If the conditions inside `session_needs_update?` are met, it will call `current_session.touch`.
+
+#2 Code Execution in `base_controller.rb`
+
+1.  `set_rate_limit_headers` from the `RateLimitHeaders` concern will be executed as a before_action. It sets rate limit headers for the API response based on the rate limiter's settings for the current account.
+    
+2.  `update_access_token_last_used` from the `AccessTokenTrackingConcern` will be executed as a before_action. If the conditions inside `access_token_needs_update?` are met, it will call `doorkeeper_token.update_last_used(request)`.
+    
+3.  `require_authenticated_user!` from `Api::BaseController` will be executed as a before_action. It checks if the current user is authenticated and if the current user is required to be authenticated. If the user is not authenticated and is required, it renders a JSON error message with a 422 status.
+    
+4.  `require_not_suspended!` from `Api::BaseController` will be executed as a before_action. It checks if the current user's account is suspended. If the account is suspended, it renders a JSON error message with a 403 status.
+    
+5.  `set_cache_headers` from `Api::BaseController` will be executed as a before_action. However, it will be overwritten by the `set_cache_headers` from the `CacheConcern` in `ApplicationController`. The `CacheConcern`'s `set_cache_headers` sets appropriate cache-control headers for the response to prevent caching of sensitive information.
+
+#3 Code Execution in `statuses_controller.rb`
+
+1.  `authorize_if_got_token!` from the `Authorization` concern will be executed as a before_action for all actions except `:create`, `:update`, and `:destroy`. It checks if the current user has the required permissions (`:read` and `:'read:statuses'`) to perform the action.
+    
+2.  `doorkeeper_authorize!` will be executed as a before_action only for the `:create`, `:update`, and `:destroy` actions. It checks if the current user has the required OAuth2 scope permissions (`:write` and `:'write:statuses'`) to perform the action.
+    
+3.  `require_user!` from the `Api::BaseController` will be executed as a before_action for all actions except `:show` and `:context`. It checks if the current user is present, confirmed, approved, and functional. If any of these checks fail, it renders a JSON error message with an appropriate status code (422 or 403).
+    
+4.  `set_status` will be executed as a before_action only for the `:show` and `:context` actions. It sets the `@status` instance variable to the status specified by the `id` parameter in the request.
+    
+5.  `set_thread` will be executed as a before_action only for the `:create` action. It sets the `@thread` instance variable to the status specified by the `in_reply_to_id` parameter in the request.
+
+### A Baker's Dozen of Callbacks
+
+- That's 13 different callbacks to execute before the `create` action is executed. - The code primarily handles user authentication, access control, and session management. It sets the appropriate locale for the user, updates user sign-in, session activity, and access token timestamps when needed, and enforces authorization rules for different API endpoints. Additionally, it manages rate-limiting headers and ensures that proper cache headers are set for the responses.
+- Two popular Gems are used for authorization (Pundit) and OAuth 2 support (Doorkeeper).
+- Some of the before actions make queries to the database for account information.  
+
+For example,
+
+![[Pasted image 20230314153646.png]]
+the code:
+```
+  def current_resource_owner  
+    @current_user ||= User.find(doorkeeper_token.resource_owner_id) if doorkeeper_token  
+  end
+```
+in `base_controller.rb` is executed when the `require_authenticated_user!` before action:
+```
+  def require_authenticated_user!
+    render json: { error: 'This method requires an authenticated user' }, status: 401 unless current_user
+  end
+```
+then executes:
+```
+  def current_user
+    current_resource_owner || super
+  rescue ActiveRecord::RecordNotFound
+    nil
+  end
+```
+which then calls the `current_resource_owner` method.
+
+Looking closer at the `current_resource_owner` method: 
+
+1.  Check if there is a `doorkeeper_token`. This is [a method of the doorkeeper gem](https://github.com/doorkeeper-gem/doorkeeper/blob/master/lib/doorkeeper/rails/helpers.rb)It does a `SQL Select` (aka CRUD Read) on the `oauth_access_tokens` table. If there is no token, return `nil`. That’s the end of our travels.
+2.  To retrieve user data based on the `resource_owner_id` attribute of the token, the method calls `User.find`, which does a SQL Select on the `users` table. The `User` class, located in `app/models/user.rb`, inherits from `ApplicationRecord`. The retrieved user data is cached in the `@current_user` instance variable. `ApplicationRecord` inherits from `ActiveRecord::Base`, which provides a set of core methods for interacting with the database, including the `find` method.
+The `db/schema.rb` file holds the definition for all the tables used in the Mastodon Instance. I added the `rails-erd` gem and installed `Graphviz` to[ create an Entity-Relationship Diagram of the Mastodon database.](https://github.com/solarslurpi/mastoplaytime/blob/e993ad16d042bcf1d889b8a20f44cf85af8a3034/myStuff/erd.pdf)
+
+### Between activesupport and the Controllers
+The interactions with the callbacks happen between the activesupport module and the controllers.  The callbacks registered above are executed in a loop within the activesupport module.   Many of the callbacks have to do with user account and authorization (including OAuth2).
+![[Pasted image 20230315044705.png]]
+
+## Between Controllers and Models
+I finally feel the code is about to get to the core of the Statuses POST REST request....
+
+### Post the Status
+Yureeka! I've found the `create` method in the flow of code.
+![[Pasted image 20230315051030.png]]
+Now the conversation switches to be between the code in the `create` action within `statuses_controller.rb` and the model files that represent the tables in the Database.  The model files interact with the database providing the code logic for CRUD operations.
+
+Here's the `create` action:
+
+```
+def create
+    @status = PostStatusService.new.call(
+      current_user.account,
+      text: status_params[:status],
+      thread: @thread,
+      media_ids: status_params[:media_ids],
+      sensitive: status_params[:sensitive],
+      spoiler_text: status_params[:spoiler_text],
+      visibility: status_params[:visibility],
+      language: status_params[:language],
+      scheduled_at: status_params[:scheduled_at],
+      application: doorkeeper_token.application,
+      poll: status_params[:poll],
+      allowed_mentions: status_params[:allowed_mentions],
+      idempotency: request.headers['Idempotency-Key'],
+      with_rate_limit: true
+    )
+
+    render json: @status, serializer: @status.is_a?(ScheduledStatus) ? 
+       REST::ScheduledStatusSerializer : REST::StatusSerializer
+
+    rescue PostStatusService::UnexpectedMentionsError => e
+
+    unexpected_accounts = ActiveModel::Serializer::CollectionSerializer.new(
+      e.accounts,
+      serializer: REST::AccountSerializer
+    )
+    render json: { error: e.message, unexpected_accounts: unexpected_accounts }, 
+       status: 422
+  end
+```
+
+
+### Service Objects
+`create` relies on code that holds the `PostStatusService` code.  It is here that I got introduced to Rails's Service Object design pattern. It is another refactoring pattern to let folks know that modules in the `apps/services` directory contain the logic complexity for specific tasks, like those required when adding a Status to the database.
+
+For example, in `app/services/post_status_service.rb`, the `call` method has a line of code that calls:
+```
+preprocess_attributes!
+```
+The beginning of the `preprocess_attributes` function:
+```
+  def preprocess_attributes!
+    @sensitive    = (@options[:sensitive].nil? ? @account.user&.setting_default_sensitive : @options
+```
+is complex logic for setting the `@sensitive` variable.  `@sensitive` is set based on whether the `:sensitive` option is provided in the `@options` dictionary. If the `:sensitive` option is not provided, it checks the `setting_default_sensitive` attribute of the associated `@account.user` object. If that attribute is also `nil`, it sets the `@sensitive` attribute to `@options[:spoiler_text].present?`.
+
+### Functions that end with !
+Wow! There must be conventions where conventions are set. Maybe they haven't started up post Covid.  The ! signifies after this method is executed, the instance object will have something changed about it...probably an attribute.  My guess is I'm supposed to pay closer attention to these methods like my eyes might when I write OH! or better yet... OOOOOHHHHHHHHH!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+### Creating a Status Record
+Finally `PostStatusServer.call()` gets around to executing `process_status!`. 
+```
+  def process_status!
+    @status = @account.statuses.new(status_attributes)
+    process_mentions_service.call(@status, save_records: false)
+    safeguard_mentions!(@status)
+
+    # The following transaction block is needed to wrap the UPDATEs to
+    # the media attachments when the status is created
+    ApplicationRecord.transaction do
+      @status.save!
+    end
+  end
+```
+`@account.statuses.new(status_attributes)` creates a new instance of a `Status` record associated with an `Account` instance.  The `Status` model (`status.rb`) includes the line `belongs_to :account, inverse_of: :statuses` .
+
+`belongs_to :account` means one or more records in the statuses table belong to an account.  As I understand it, `inverse_of: :statuses` preloads the statuses for the account instance to enhance performance.
+
+At the beginning of `app/models/account.rb`:
+```
+class Account < ApplicationRecord
+  self.ignored_columns = %w(
+    subscription_expires_at
+    secret
+    remote_url
+    salmon_url
+    hub_url
+    trust_level
+  )
+
+  USERNAME_RE   = /[a-z0-9_]+([a-z0-9_\.-]+[a-z0-9_]+)?/i
+  MENTION_RE    = /(?<=^|[^\/[:word:]])@((#{USERNAME_RE})(?:@[[:word:]\.\-]+[[:word:]]+)?)/i
+  URL_PREFIX_RE = /\Ahttp(s?):\/\/[^\/]+/
+  USERNAME_ONLY_RE = /\A#{USERNAME_RE}\z/i
+
+  include Attachmentable
+  include AccountAssociations
+  include AccountAvatar
+  include AccountFinderConcern
+  include AccountHeader
+  include AccountInteractions
+  include Paginable
+  include AccountCounters
+  include DomainNormalizable
+  include DomainMaterializable
+  include AccountMerging
+```
+A LOT of concerns are included.  The one I'm interested in is `apps/models/concerns/account_associations.rb`.
+
+```
+module AccountAssociations
+  extend ActiveSupport::Concern
+
+  included do
+    # Local users
+    has_one :user, inverse_of: :account, dependent: :destroy
+
+    # E2EE
+    has_many :devices, dependent: :destroy, inverse_of: :account
+
+    # Timelines
+    has_many :statuses, inverse_of: :account, dependent: :destroy
+```
+here it lets me know an account has many statuses.
+
+Finally, I'm ready for the big moment!
+```
+    ApplicationRecord.transaction do
+      @status.save!
+    end
+```
+
+![[Pasted image 20230315135959.png]]
+Here are the fields with values that will be updated after the `insert` is executed:
+| Key                          | Value                  |
+|------------------------------|------------------------|
+| text                         | Hello world!           |
+| created_at                   | 2023-03-09 17:56:55 UTC|
+| updated_at                   | 2023-03-09 17:56:55 UTC|
+| language                     | en                     |
+| conversation_id              | 3                      |
+| local                        | true                   |
+| account_id                   | 109989544842756680     |
+| application_id               | 1                      |
+| ordered_media_attachment_ids | []                     |
+
+
+```
+INSERT INTO "statuses" ("text", "created_at", "updated_at", "language", "conversation_id", "local", "account_id", "application_id", "ordered_media_attachment_ids") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"
+```
+
