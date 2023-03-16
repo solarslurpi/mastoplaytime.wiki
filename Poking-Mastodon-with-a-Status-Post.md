@@ -7,12 +7,6 @@ I decided to start by answering the question:
 ________________
 By following the flow of the code as it processes a status post request, I figure I'll get a mental model of the Mastodon code base and its structure.
 
-In addition to this code flow, there are other code follow learning opportunities. For example, 
-- Customizing the user interface.  
-- How to extend functionality with plugins and bots.
-- How Mastodon interacts with other decentralized social networks by learning about the Fediverse and ActivityPub.
-- How Sidekiq is used for background job processing and how it processes tasks asynchronously. 
-
 Rails was introduced 20 years ago.  Ruby is older than that.  So where have I been? I know very little about Ruby and Rails and all the over 100 gems that make up Mastodon.  So there is a lot to learn! 
 Here's what I think I know starting out...this may or may not be an accurate diagram 😺 :
 ```mermaid
