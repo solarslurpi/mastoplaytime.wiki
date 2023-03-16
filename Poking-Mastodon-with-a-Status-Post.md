@@ -33,12 +33,11 @@ The tools that I will be using include:
 # Getting Started
 The [main branch of mastoplaytime](https://github.com/solarslurpi/mastoplaytime) is set up for cloning into a Dev Container or running within a Codespace. 
 1. `git clone https://github.com/solarslurpi/mastoplaytime`  
-?2 ? run in codespace ?  
+Either: run in codespace ?  
     a. Open an Edge or Chrome browser to the cloned github URL.  
     b. Type '.'  (just type the period key). i.e.: run VS Code in the browser.  
     c. Click on the green Code button and start one up.  
-OR  
-?2 ? run locally in dev container ?
+OR: run locally in dev container ?
     - This [YouTube video](https://www.youtube.com/watch?v=IWkNnPyQXZg) explains what I mean by cloning into a dev container.  Microsoft has provided content that makes it fairly simple to set up a Dev Container in VS Code.  
 
 # Logging in
