@@ -186,10 +186,6 @@ flowchart TD
     D -.-F(Models)
     F -.- G[(Database)]
 ```
-
-
-
-
 ### Concerns
 What's with the files in `app/controllers/concerns`  and `app/models/concerns`? the `concerns/authorization.rb` code?
 
@@ -469,3 +465,7 @@ flowchart TD
     D --> F("->Models<-"<br>Status<br>account<br>doorkeeper's<br>...)
     F --> G[(Database)]
 ```
+# That's It.
+My biggest takeaway is I can't help thinking Rails is as important of an invention as the Betty Crocker cake mix.  Instead of flour, sugar, baking powder, etc. Rails provides the basic building blocks for a web application, such as routing, database integration, and view templates, so developers don't have to start from scratch.
+
+But Rails goes farther than just providing basic ingredients. As I found out, there is A LOT of complex logic that needs to be figured out, database schemas that must be written, security to figure out.  Luckily, there is a Gem for that!  Like the Gem to show [Mastodon's Entity Relationship Diagram](https://github.com/solarslurpi/mastoplaytime/blob/main/myStuff/erd.pdf).
