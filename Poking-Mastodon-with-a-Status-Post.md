@@ -22,15 +22,15 @@ Here's what I know, this might be an accurate diagram:
   }
 }%%
 flowchart TD
-    A(Client) --> B(Web Server)
-    B --> C(Controllers)
-    C -.- D(Views) 
-    C -.- E(Models)
-
+    A(Client) -->|POST api/vi/statuses| B(Web Server) 
+    B -.- C(actionpack)
+    C -.- D(Controllers)
+    D -.- E(Views) 
+    D -.-F(Models)
 
 ```
 It's my starting mental model.
-
+# Tools
 The tools that I will be using include:
 - VS Code Dev Containers
 - AppMap
