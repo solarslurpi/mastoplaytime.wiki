@@ -2,18 +2,13 @@
 %%{
   init: {
     'theme': 'neurtral',
-    'themeVariables': {
-      'primaryColor': '#BB2528',
-      'primaryTextColor': '#000',
-      'primaryBorderColor': '#000',
-      'secondaryColor': '#006100',
-      'tertiaryColor': '#000'
-    }
   }
 }%%
 flowchart TD
-    A("Controllers") -.-  B(Views)
-    A -.- C("Models")
+    A(Client) --> B(Web Server)
+    B --> C(Controllers)
+    C -.- D(Views) 
+    C -.- E(Models)
 
 
 ```
