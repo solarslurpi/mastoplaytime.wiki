@@ -28,6 +28,22 @@ In addition to this code flow, there are other learning opportunities within the
 - How Sidekiq is used for background job processing and how it processes tasks asynchronously. 
 
 Rails was introduced 20 years ago.  Ruby is older than that.  So where have I been? I know very little about Ruby and Rails and all the over 100 gems that make up Mastodon.  So there is a lot to learn! 
+Here's what I know, this might be an accurate diagram:
+```mermaid
+%%{
+  init: {
+    'theme': 'neurtral',
+  }
+}%%
+flowchart TD
+    A(Client) --> B(Web Server)
+    B --> C(Controllers)
+    C -.- D(Views) 
+    C -.- E(Models)
+
+
+```
+It's my starting mental model.
 
 The tools that I will be using include:
 - VS Code Dev Containers
