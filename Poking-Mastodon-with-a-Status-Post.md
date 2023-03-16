@@ -222,7 +222,7 @@ Here's my take:
 
 For example,
 
-![[Pasted image 20230314153646.png]]
+![Mastodon callbacks](https://github.com/solarslurpi/mastoplaytime/blob/00a24640caec001a290c34e2e2fc0703e7c813dc/myStuff/Mastodon_callbacks.png)
 the code:
 ```
   def current_resource_owner  
