@@ -1,17 +1,3 @@
-```mermaid
-%%{
-  init: {
-    'theme': 'neurtral',
-  }
-}%%
-flowchart TD
-    A(Client) --> B(Web Server)
-    B --> C(Controllers)
-    C -.- D(Views) 
-    C -.- E(Models)
-
-
-```
 I wanted to learn more about the technologies used to build Mastodon.  After all, I've vaguely heard of Ruby, Rails, webapps.  How hard can it be?  I like learning all sorts of different things. 
 
 I decided to start by answering the question:
