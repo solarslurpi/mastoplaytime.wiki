@@ -33,7 +33,7 @@ end
 This account is also noted within the [Mastodon documentation](https://docs.joinmastodon.org/dev/overview/#environments).  I can log in with username `admin@localhost:3000` and password `mastodonadmin`.
 ## Status Update
 After logging in, I send the following Status update:
-![[Pasted image 20230314101137.png]]
+![Pasted image 20230314101137.png](https://github.com/solarslurpi/mastoplaytime/blob/a7d703461c76bd918bf0ffd855ecd4e4912ccb0d/myStuff/Mastodon_UI_Status_Post.png)
 
 ## Into ActionPack
 When a REST request is received by the web server, it is passed on to Rails's `ActionPack` middleware layer communicating with the `ActionPack` APIs by using `RACK` middleware. 
