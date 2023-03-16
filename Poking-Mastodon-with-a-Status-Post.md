@@ -26,12 +26,14 @@ flowchart TD
     B -.- C(Controllers)
     C -.- D(Views) 
     C -.-E(Models)
+    E -.- F[(Database)]
 ```
 It's my starting mental model.
 # Tools
 The tools that I will be using include:
 - VS Code Dev Containers
-- AppMap
+- [AppMap](https://appmap.io/docs/appmap-overview.html) billed by the company as the Google Maps of code.
+- ChatGPT
 
 # Getting Started
 The [main branch of mastoplaytime](https://github.com/solarslurpi/mastoplaytime) is set up for cloning into a Dev Container. This [YouTube video](https://www.youtube.com/watch?v=IWkNnPyQXZg) explains what I mean by cloning into a dev container.  Microsoft has provided content that makes it fairly simple to set up a Dev Container in VS Code.  
@@ -112,6 +114,7 @@ flowchart TD
     C -->  D("->Controllers<-"<br>Statuses) 
     D -.- E(Views)
     D -.-F(Models)
+    F --> G[(Database)]
 ```
 
 ## Over To The Mastodon Controllers
@@ -167,7 +170,8 @@ class ApplicationController < ActionController::Base
 
 The code is going to be executed first at the `ApplicationController` and then work it's way up.  That means I need to unravel concerns and callbacks.
 
-I am here:
+**I am here:**
+
 ```mermaid
 %%{
   init: {
@@ -180,6 +184,7 @@ flowchart TD
     C -->  D("->Controllers<-"<br>Application<br>Base<br>Statuses) 
     D -.- E(Views)
     D -.-F(Models)
+    F --> G[(Database)]
 ```
 
 I show the part of each controller that has either an `include` , `before_action`, `skip_action`, 
@@ -290,7 +295,7 @@ which then calls the `current_resource_owner` method.
 
 Looking closer at the `current_resource_owner` method: 
 
-1.  Check if there is a `doorkeeper_token`. This is [a method of the doorkeeper gem](https://github.com/doorkeeper-gem/doorkeeper/blob/master/lib/doorkeeper/rails/helpers.rb)It does a `SQL Select` (aka CRUD Read) on the `oauth_access_tokens` table. If there is no token, return `nil`. That’s the end of our travels.
+1.  Check if there is a `doorkeeper_token`. This is [a method of the doorkeeper gem](https://github.com/doorkeeper-gem/doorkeeper/blob/master/lib/doorkeeper/rails/helpers.rb).  It does a `SQL Select` (aka CRUD Read) on the `oauth_access_tokens` table. If there is no token, return `nil`. That’s the end of our travels.
 2.  To retrieve user data based on the `resource_owner_id` attribute of the token, the method calls `User.find`, which does a SQL Select on the `users` table. The `User` class, located in `app/models/user.rb`, inherits from `ApplicationRecord`. The retrieved user data is cached in the `@current_user` instance variable. `ApplicationRecord` inherits from `ActiveRecord::Base`, which provides a set of core methods for interacting with the database, including the `find` method.
 The `db/schema.rb` file holds the definition for all the tables used in the Mastodon Instance. I added the `rails-erd` gem and installed `Graphviz` to[ create an Entity-Relationship Diagram of the Mastodon database.](https://github.com/solarslurpi/mastoplaytime/blob/e993ad16d042bcf1d889b8a20f44cf85af8a3034/myStuff/erd.pdf)
 
@@ -450,4 +455,18 @@ Here are the fields with values that will be updated after the `insert` is execu
 ```
 INSERT INTO "statuses" ("text", "created_at", "updated_at", "language", "conversation_id", "local", "account_id", "application_id", "ordered_media_attachment_ids") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"
 ```
-
+**I am here:**
+```mermaid
+%%{
+  init: {
+    'theme': 'neurtral',
+  }
+}%%
+flowchart TD
+    A(Client) -->|POST api/vi/statuses| B(Web Server) 
+    B --> |RACK API| C(actionpack)
+    C -->  D("->Controllers<-"<br>Application<br>Base<br>Statuses) 
+    D -.- E(Views)
+    D --> F("->Models<-"<br>Status<br>account<br>doorkeeper's<br>...)
+    F --> G[(Database)]
+```
