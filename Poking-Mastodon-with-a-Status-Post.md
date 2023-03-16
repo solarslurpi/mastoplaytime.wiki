@@ -28,13 +28,14 @@ The tools that I will be using include:
 - VS Code Dev Containers
 - [AppMap](https://appmap.io/docs/appmap-overview.html) billed by the company as the Google Maps of code.
 - ChatGPT
+- [Entity Relation Diagram](https://github.com/solarslurpi/mastoplaytime/blob/main/myStuff/erd.pdf) created with the `rails-erd` gem.
 
 # Getting Started
 The [main branch of mastoplaytime](https://github.com/solarslurpi/mastoplaytime) is set up for cloning into a Dev Container or running within a Codespace. 
-1. `git clone https://github.com/solarslurpi/mastoplaytime`
-?2 ? run in codespace ?
-    a. Open an Edge or Chrome browser to the cloned github URL.
-    b. Type '.'  (just type the period key). i.e.: run VS Code in the browser.
+1. `git clone https://github.com/solarslurpi/mastoplaytime`  
+?2 ? run in codespace ?  
+    a. Open an Edge or Chrome browser to the cloned github URL.  
+    b. Type '.'  (just type the period key). i.e.: run VS Code in the browser.  
     c. Click on the green Code button and start one up.  
 OR  
 ?2 ? run locally in dev container ?
