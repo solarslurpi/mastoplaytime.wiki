@@ -9,11 +9,15 @@ By following the flow of the code as it processes a status post request, I gain 
 
 In addition to this code flow, there are other learning opportunities within the Mastodon project that might be of interest for future code follows. For example, 
 - Customizing the user interface.  By doing so, I can gain an understanding of how the user interface is built and how I can customize it to my needs.
-- How to extend functionality with plugins and bots, which extend the functionality of the platform.
+- How to extend functionality with plugins and bots.
 - How Mastodon interacts with other decentralized social networks by learning about the Fediverse and ActivityPub.
 - How Sidekiq is used for background job processing and how it processes tasks asynchronously. 
 
 Rails was introduced 20 years ago.  Ruby is older than that.  So where have I been? I know very little about Ruby and Rails and all the over 100 gems that make up Mastodon.  So there is a lot to learn! 
+
+The tools that I will be using include:
+- VS Code Dev Containers
+- AppMap
 
 # Getting Started
 The [main branch of mastoplaytime](https://github.com/solarslurpi/mastoplaytime) is set up for cloning into a Dev Container. This [YouTube video](https://www.youtube.com/watch?v=IWkNnPyQXZg) explains what I mean by cloning into a dev container.  Microsoft has provided content that makes it fairly simple to set up a Dev Container in VS Code.  
@@ -33,7 +37,8 @@ end
 This account is also noted within the [Mastodon documentation](https://docs.joinmastodon.org/dev/overview/#environments).  I can log in with username `admin@localhost:3000` and password `mastodonadmin`.
 ## Status Update
 After logging in, I send the following Status update:
-![Pasted image 20230314101137.png](https://github.com/solarslurpi/mastoplaytime/blob/a7d703461c76bd918bf0ffd855ecd4e4912ccb0d/myStuff/Mastodon_UI_Status_Post.png)
+![Mastodon Status](https://github.com/solarslurpi/mastoplaytime/blob/a7d703461c76bd918bf0ffd855ecd4e4912ccb0d/myStuff/Mastodon_UI_Status_Post.png)
 
 ## Into ActionPack
 When a REST request is received by the web server, it is passed on to Rails's `ActionPack` middleware layer communicating with the `ActionPack` APIs by using `RACK` middleware. 
+![AppMap from webserver to actionpack](https://github.com/solarslurpi/mastoplaytime/blob/27b331b6898f8074994818f0496afac1758f2eec/myStuff/Mastodon_AppMapp_POST_WebServer_actionpack.png)
