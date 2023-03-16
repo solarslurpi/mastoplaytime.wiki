@@ -5,12 +5,16 @@ I decided to start by answering the question:
  
 **What happens in the code when I send a REST Status POST command** (I'm talking about this API in the [Mastodon doc](https://docs.joinmastodon.org/methods/statuses/#create))?
 ________________
+By following the flow of the code as it processes a status post request, I gain a better understanding of the overall architecture of the Mastodon codebase, and how different parts of the application interact with each other. This approach gives me a mental model of the application and its structure.
 
-To answer this question, I'll  explore the flow of code in the Mastodon project for creating a new status.  I'll walk through the Status create as the bytes flow through the controllers and models, eventually making their way to the database.
+In addition to this code flow, there are other learning opportunities within the Mastodon project that might be of interest for future code follows. For example, 
+- Customizing the user interface.  By doing so, I can gain an understanding of how the user interface is built and how I can customize it to my needs.
+- How to extend functionality with plugins and bots, which extend the functionality of the platform.
+- How Mastodon interacts with other decentralized social networks by learning about the Fediverse and ActivityPub.
+- How Sidekiq is used for background job processing and how it processes tasks asynchronously. 
 
-My strategy is to follow bytes as they enter Mastodon and travel through.  I'll start with the bytes entering the web server.  Then I'll switch to looking at the database end.  After all, Mastodon is a microblogging web service, thus a database is at it's core.
+Rails was introduced 20 years ago.  Ruby is older than that.  So where have I been? I know very little about Ruby and Rails and all the over 100 gems that make up Mastodon.  So there is a lot to learn! 
 
-I know very little about Ruby and Rails and all the over 100 gems that make up Mastodon.  So there is a lot to learn! I am familiar with the MVC coding pattern which is an important concept to know with Rails.
 # Getting Started
 The [main branch of mastoplaytime](https://github.com/solarslurpi/mastoplaytime) is set up for cloning into a Dev Container. This [YouTube video](https://www.youtube.com/watch?v=IWkNnPyQXZg) explains what I mean by cloning into a dev container.  Microsoft has provided content that makes it fairly simple to set up a Dev Container in VS Code.  
 
