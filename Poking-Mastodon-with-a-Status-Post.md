@@ -167,6 +167,21 @@ class ApplicationController < ActionController::Base
 
 The code is going to be executed first at the `ApplicationController` and then work it's way up.  That means I need to unravel concerns and callbacks.
 
+I am here:
+```mermaid
+%%{
+  init: {
+    'theme': 'neurtral',
+  }
+}%%
+flowchart TD
+    A(Client) -->|POST api/vi/statuses| B(Web Server) 
+    B --> |RACK API| C(actionpack)
+    C -->  D("->Controllers<-"<br>Statuses) 
+    D -.- E(Views)
+    D -.-F(Models)
+```
+
 I show the part of each controller that has either an `include` , `before_action`, `skip_action`, 
 
 
