@@ -22,7 +22,7 @@ flowchart TD
     C -.-E(Models)
     E -.- F[(Database)]
 ```
-It's my starting mental model.
+It's my starting (and oh so lacking) mental model.
 # Tools
 The tools that I will be using include:
 - VS Code Dev Containers
@@ -33,11 +33,12 @@ The tools that I will be using include:
 The [main branch of mastoplaytime](https://github.com/solarslurpi/mastoplaytime) is set up for cloning into a Dev Container or running within a Codespace. 
 1. `git clone https://github.com/solarslurpi/mastoplaytime`
 ?2 ? run in codespace ?
-    - Click on the green Code button and start one up.
-OR
+    a. Open an Edge or Chrome browser to the cloned github URL.
+    b. Type '.'  (just type the period key). i.e.: run VS Code in the browser.
+    c. Click on the green Code button and start one up.  
+OR  
 ?2 ? run locally in dev container ?
-
-This [YouTube video](https://www.youtube.com/watch?v=IWkNnPyQXZg) explains what I mean by cloning into a dev container.  Microsoft has provided content that makes it fairly simple to set up a Dev Container in VS Code.  
+    - This [YouTube video](https://www.youtube.com/watch?v=IWkNnPyQXZg) explains what I mean by cloning into a dev container.  Microsoft has provided content that makes it fairly simple to set up a Dev Container in VS Code.  
 
 # Logging in
 With the dev container started, I need to log in to send a Status (I'll use the term Status for Tweet/Toot/Post since this is the term used in the Mastodon code).  But with what account?  Bumbling about, I found `db/seeds/04_admin.rb`.  The contents provides an admin account that is created when the development envioronment is seeded.
@@ -55,6 +56,8 @@ This account is also noted within the [Mastodon documentation](https://docs.join
 ## Status Update
 After logging in, I send the following Status update:
 ![Mastodon Status](https://github.com/solarslurpi/mastoplaytime/blob/a7d703461c76bd918bf0ffd855ecd4e4912ccb0d/myStuff/Mastodon_UI_Status_Post.png)
+## Follow Along with AppMap
+I had a wonderful time exploring the code flow with AppMap.  To explore the `POST Statuses` flow, open up the `Mastodon_post_localhost_3000_api_v1_statuses.appmap.json` in the codespace or Dev Container.
 
 ## Into ActionPack
 When a REST request is received by the web server, it is passed on to Rails's `ActionPack` middleware layer communicating with the `ActionPack` APIs by using `RACK` middleware. 
