@@ -114,7 +114,7 @@ flowchart TD
     C -->  D("->Controllers<-"<br>Statuses) 
     D -.- E(Views)
     D -.-F(Models)
-    F --> G[(Database)]
+    F -.- G[(Database)]
 ```
 
 ## Over To The Mastodon Controllers
@@ -184,7 +184,7 @@ flowchart TD
     C -->  D("->Controllers<-"<br>Application<br>Base<br>Statuses) 
     D -.- E(Views)
     D -.-F(Models)
-    F --> G[(Database)]
+    F -.- G[(Database)]
 ```
 
 I show the part of each controller that has either an `include` , `before_action`, `skip_action`, 
@@ -301,7 +301,7 @@ The `db/schema.rb` file holds the definition for all the tables used in the Mast
 
 ### Between activesupport and the Controllers
 The interactions with the callbacks happen between the activesupport module and the controllers.  The callbacks registered above are executed in a loop within the activesupport module.   Many of the callbacks have to do with user account and authorization (including OAuth2).
-![[Pasted image 20230315044705.png]]
+![mastodon_activesupport_controllers](https://github.com/solarslurpi/mastoplaytime/blob/bcafda912df36f9b10864cfdb409693071fd03bd/myStuff/Mastodon_activesupport_controllers.png)
 
 ## Between Controllers and Models
 I finally feel the code is about to get to the core of the Statuses POST REST request....
