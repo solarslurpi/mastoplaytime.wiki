@@ -23,11 +23,9 @@ Here's what I know, this might be an accurate diagram:
 }%%
 flowchart TD
     A(Client) -->|POST api/vi/statuses| B(Web Server) 
-    B -.- C(actionpack)
-    C -.- D(Controllers)
-    D -.- E(Views) 
-    D -.-F(Models)
-
+    B -.- C(Controllers)
+    C -.- D(Views) 
+    C -.-E(Models)
 ```
 It's my starting mental model.
 # Tools
@@ -101,6 +99,20 @@ def create
 ```
 
 But...I don't see this code getting executed any time soon.  I need a closer look at the Controllers code.
+I am here:
+```mermaid
+%%{
+  init: {
+    'theme': 'neurtral',
+  }
+}%%
+flowchart TD
+    A(Client) -->|POST api/vi/statuses| B(Web Server) 
+    B --> |RACK API| C(actionpack)
+    C -->  D("->Controllers<-"<br>Statuses) 
+    D -.- E(Views)
+    D -.-F(Models)
+```
 
 ## Over To The Mastodon Controllers
 ![actionpack to activesupport](https://github.com/solarslurpi/mastoplaytime/blob/66ab3f0500ec1681d7150e1ebfb37064a8781bb5/myStuff/Mastodon_actionpack_activesupport.png)
