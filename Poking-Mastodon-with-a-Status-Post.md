@@ -1,3 +1,11 @@
+```mermaid
+flowchart TD
+    A("->Controllers<-"<br>Statuses<br>Base<br>Application) -.-  B(Views)
+    A --> C("->Models<-"<br>Status<br>Account<br>...)
+    style A fill:#f9f,stroke:#333,stroke-width:4px
+    style B fill:#E3E5E1 ,stroke:#9FA19C , stroke-width:1px,color:#9FA19C  ,stroke-dasharray: 5 5
+    style C fill:#D7BCF8 , stroke-width:3px
+```
 I wanted to learn more about the technologies used to build Mastodon.  After all, I've vaguely heard of Ruby, Rails, webapps.  How hard can it be?  I like learning all sorts of different things. 
 
 I decided to start by answering the question:
