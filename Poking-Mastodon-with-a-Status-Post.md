@@ -42,3 +42,48 @@ After logging in, I send the following Status update:
 ## Into ActionPack
 When a REST request is received by the web server, it is passed on to Rails's `ActionPack` middleware layer communicating with the `ActionPack` APIs by using `RACK` middleware. 
 ![AppMap from webserver to actionpack](https://github.com/solarslurpi/mastoplaytime/blob/27b331b6898f8074994818f0496afac1758f2eec/myStuff/Mastodon_AppMapp_POST_WebServer_actionpack.png)
+
+`RACK` provides a common API for different web servers to communicate with Rails. I am using the Puma web server. But there are several others.  `ActionPack` is a module in Rails that provides a set of tools for handling HTTP requests and responses, including routing requests to the appropriate controller, parsing request parameters, and rendering views.  The routes for a Rails app are stored in `config/routes.rb`.  The [Mastodon documentation shows how the URI to controller mapping](https://docs.joinmastodon.org/dev/routes/#router) is constructed.  The most important part in the file for a `POST /api/v1/statuses` call is:
+```
+namespace :v1 do 
+	resources :statuses, only: [:create, :show, :update, :destroy]
+```
+this tells me the controller file is `statuses_controller.rb`.  This file includes a `create` action....and indeed it does:
+
+Create Method
+```
+def create
+    @status = PostStatusService.new.call(
+      current_user.account,
+      text: status_params[:status],
+      thread: @thread,
+      media_ids: status_params[:media_ids],
+      sensitive: status_params[:sensitive],
+      spoiler_text: status_params[:spoiler_text],
+      visibility: status_params[:visibility],
+      language: status_params[:language],
+      scheduled_at: status_params[:scheduled_at],
+      application: doorkeeper_token.application,
+      poll: status_params[:poll],
+      allowed_mentions: status_params[:allowed_mentions],
+      idempotency: request.headers['Idempotency-Key'],
+      with_rate_limit: true
+    )
+
+    render json: @status, serializer: @status.is_a?(ScheduledStatus) ? 
+       REST::ScheduledStatusSerializer : REST::StatusSerializer
+
+    rescue PostStatusService::UnexpectedMentionsError => e
+
+    unexpected_accounts = ActiveModel::Serializer::CollectionSerializer.new(
+      e.accounts,
+      serializer: REST::AccountSerializer
+    )
+    render json: { error: e.message, unexpected_accounts: unexpected_accounts }, 
+       status: 422
+  end
+```
+
+But...I don't see this code getting executed any time soon.  I need a closer look at the Controllers code.
+
+## Over To The Mastodon Controllers
