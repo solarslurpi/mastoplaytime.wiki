@@ -1,9 +1,21 @@
 ```mermaid
-%%{init: {'theme': 'LIGHT'}}%%
-%%{init: {'theme':'forest'}}%%
+%%{
+  init: {
+    'theme': 'neurtral',
+    'themeVariables': {
+      'primaryColor': '#BB2528',
+      'primaryTextColor': '#000',
+      'primaryBorderColor': '#000',
+      'lineColor': '#000',
+      'secondaryColor': '#006100',
+      'tertiaryColor': '#000'
+    }
+  }
+}%%
 flowchart TD
     A("Controllers") -.-  B(Views)
     A -.- C("Models")
+
 ```
 I wanted to learn more about the technologies used to build Mastodon.  After all, I've vaguely heard of Ruby, Rails, webapps.  How hard can it be?  I like learning all sorts of different things. 
 
