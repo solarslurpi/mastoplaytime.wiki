@@ -5,16 +5,16 @@ I decided to start by answering the question:
  
 **What happens in the code when I send a REST Status POST command** (I'm talking about this API in the [Mastodon doc](https://docs.joinmastodon.org/methods/statuses/#create))?
 ________________
-By following the flow of the code as it processes a status post request, I gain a better understanding of the overall architecture of the Mastodon codebase, and how different parts of the application interact with each other. This approach gives me a mental model of the Mastodon code base and its structure.
+By following the flow of the code as it processes a status post request, I figure I'll get a mental model of the Mastodon code base and its structure.
 
-In addition to this code flow, there are other learning opportunities within the Mastodon project that might be of interest for future code follows. For example, 
-- Customizing the user interface.  By doing so, I can gain an understanding of how the user interface is built and how I can customize it to my needs.
+In addition to this code flow, there are other code follow learning opportunities. For example, 
+- Customizing the user interface.  
 - How to extend functionality with plugins and bots.
 - How Mastodon interacts with other decentralized social networks by learning about the Fediverse and ActivityPub.
 - How Sidekiq is used for background job processing and how it processes tasks asynchronously. 
 
 Rails was introduced 20 years ago.  Ruby is older than that.  So where have I been? I know very little about Ruby and Rails and all the over 100 gems that make up Mastodon.  So there is a lot to learn! 
-Here's what I know...this may or may not be an accurate diagram 😺 :
+Here's what I think I know starting out...this may or may not be an accurate diagram 😺 :
 ```mermaid
 %%{
   init: {
@@ -36,7 +36,14 @@ The tools that I will be using include:
 - ChatGPT
 
 # Getting Started
-The [main branch of mastoplaytime](https://github.com/solarslurpi/mastoplaytime) is set up for cloning into a Dev Container. This [YouTube video](https://www.youtube.com/watch?v=IWkNnPyQXZg) explains what I mean by cloning into a dev container.  Microsoft has provided content that makes it fairly simple to set up a Dev Container in VS Code.  
+The [main branch of mastoplaytime](https://github.com/solarslurpi/mastoplaytime) is set up for cloning into a Dev Container or running within a Codespace. 
+1. `git clone https://github.com/solarslurpi/mastoplaytime`
+?2 ? run in codespace ?
+    - Click on the green Code button and start one up.
+OR
+?2 ? run locally in dev container ?
+
+This [YouTube video](https://www.youtube.com/watch?v=IWkNnPyQXZg) explains what I mean by cloning into a dev container.  Microsoft has provided content that makes it fairly simple to set up a Dev Container in VS Code.  
 
 # Logging in
 With the dev container started, I need to log in to send a Status (I'll use the term Status for Tweet/Toot/Post since this is the term used in the Mastodon code).  But with what account?  Bumbling about, I found `db/seeds/04_admin.rb`.  The contents provides an admin account that is created when the development envioronment is seeded.
