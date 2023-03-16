@@ -101,7 +101,7 @@ def create
 ```
 
 But...I don't see this code getting executed any time soon.  I need a closer look at the Controllers code.
-I am here 😺 :
+**I am here** 😺 :
 ```mermaid
 %%{
   init: {
@@ -170,7 +170,7 @@ class ApplicationController < ActionController::Base
 
 The code is going to be executed first at the `ApplicationController` and then work it's way up.  That means I need to unravel concerns and callbacks.
 
-**I am here: 😺 **
+**I am here** 😺 
 
 ```mermaid
 %%{
@@ -454,7 +454,7 @@ Here are the fields with values that will be updated after the `insert` is execu
 ```
 INSERT INTO "statuses" ("text", "created_at", "updated_at", "language", "conversation_id", "local", "account_id", "application_id", "ordered_media_attachment_ids") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"
 ```
-**I am here: 😺 ,**
+**I am here** 😺 
 ```mermaid
 %%{
   init: {
