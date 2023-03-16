@@ -3,7 +3,7 @@ I wanted to learn more about the technologies used to build Mastodon.  After all
 I decided to start by answering the question:
  _______
  
-**What happens in the code when I send a REST Status POST command** (see [Mastodon doc](https://docs.joinmastodon.org/methods/statuses/#create))?
+**What happens in the code when I send a REST Status POST command** (I'm talking about this API in the [Mastodon doc](https://docs.joinmastodon.org/methods/statuses/#create))?
 ________________
 
 To answer this question, I'll  explore the flow of code in the Mastodon project for creating a new status.  I'll walk through the Status create as the bytes flow through the controllers and models, eventually making their way to the database.
@@ -27,3 +27,9 @@ if Rails.env.development?
 end
 ```
 This account is also noted within the [Mastodon documentation](https://docs.joinmastodon.org/dev/overview/#environments).  I can log in with username `admin@localhost:3000` and password `mastodonadmin`.
+## Status Update
+After logging in, I send the following Status update:
+![[Pasted image 20230314101137.png]]
+
+## Into ActionPack
+When a REST request is received by the web server, it is passed on to Rails's `ActionPack` middleware layer communicating with the `ActionPack` APIs by using `RACK` middleware. 
