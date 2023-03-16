@@ -120,7 +120,7 @@ flowchart TD
 ## Over To The Mastodon Controllers
 ![actionpack to activesupport](https://github.com/solarslurpi/mastoplaytime/blob/66ab3f0500ec1681d7150e1ebfb37064a8781bb5/myStuff/Mastodon_actionpack_activesupport.png)
 
-The code now flows to the Mastodon Controllers.  The Statuses API path is `/api/v1/statuses`.  This corresponds to `app/controllers/api/v1/statuses_controller.rb` which is a Russian doll filled with smaller controllers.  Starting off with the star of this show...
+The code now flows to the Mastodon Controllers.  The Statuses API path is `/api/v1/statuses`.  This corresponds to `app/controllers/api/v1/statuses_controller.rb` which is a Russian doll filled with smaller controllers.  Gaining a solid grasp of the inheritance of these controllers is crucial in determining the sequence in which directives like `include`, `before_action`, or `skip_action` are executed.
 
 ### StatusesController
 
@@ -187,7 +187,7 @@ flowchart TD
     F -.- G[(Database)]
 ```
 
-I show the part of each controller that has either an `include` , `before_action`, `skip_action`, 
+
 
 
 ### Concerns
