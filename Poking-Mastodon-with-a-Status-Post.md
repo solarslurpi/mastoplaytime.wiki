@@ -474,4 +474,8 @@ flowchart TD
 # That's It.
 My biggest takeaway is I can't help thinking Rails is as important of an invention as the Betty Crocker cake mix.  Instead of flour, sugar, baking powder, etc. Rails provides the basic building blocks for a web application, such as routing, database integration, and view templates, so developers don't have to start from scratch.
 
-But Rails goes farther than just providing basic ingredients. As I found out, there is A LOT of complex logic that needs to be figured out, database schemas that must be written, security to figure out.  Luckily, there is a Gem for that!  Like the Gem to show [Mastodon's Entity Relationship Diagram](https://github.com/solarslurpi/mastoplaytime/blob/main/myStuff/erd.pdf).
+Given Ruby and Rails, [a website can "famously" be built in 15 minutes or less](https://www.youtube.com/watch?v=Gzj723LkRJY). That means the Mastodon team has more time to focus on the mountains of complex logic that needs to be figured out, database schemas that must be written, security to figure out...  With Gems available to help with a lot of the burdens of writing the underlying code.  Like the Gem to show [Mastodon's Entity Relationship Diagram](https://github.com/solarslurpi/mastoplaytime/blob/main/myStuff/erd.pdf).
+
+This code flow did not touch the Views part of MVC. Of course, this makes sense given the POST Statuses is an API for a database operation. There were a lot of other technologies such as ActivityPub that weren't touched.  I hope to learn about the other aspects of Mastodon's code in the near future.
+
+Please find many things to smile about.
