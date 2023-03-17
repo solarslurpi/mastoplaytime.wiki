@@ -27,7 +27,6 @@ It's my starting (and oh so lacking) mental model.
 The tools that I will be using include:
 - VS Code Dev Containers
 - [AppMap](https://appmap.io/docs/appmap-overview.html) billed by the company as the Google Maps of code.
-- ChatGPT
 - [Entity Relation Diagram](https://github.com/solarslurpi/mastoplaytime/blob/main/myStuff/erd.pdf) created with the `rails-erd` gem.
 
 # Getting Started
